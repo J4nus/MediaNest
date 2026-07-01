@@ -1,0 +1,270 @@
+STRUKTURA PROJEKTU MEDIA DOWNLOADER
+=====================================
+
+📁 media-downloader/
+│
+├── 📄 manifest.json          ★ Konfigurace extension (manifest V3)
+├── 📄 background.js          ★ Service Worker - hlavní logika pro stahy
+├── 📄 popup.html             ★ UI pro popup okno
+├── 📄 popup.css              Styling pro popup
+├── 📄 popup.js               Logika popupu (nastavení, historie)
+├── 📄 options.html           ★ Detailní nastavení extension
+├── 📄 options.js             Logika nastavení
+│
+├── 📁 platforms/             Skripty pro jednotlivé weby
+│   ├── 📄 facebook.js        ★ Detekce a stahování z Facebooku
+│   ├── 📄 instagram.js       ★ Detekce a stahování z Instagramu
+│   └── 📄 twitter.js         ★ Detekce a stahování z Twitter/X
+│
+├── 📁 images/                (Pro budoucí ikony extension)
+│   └── [prázdno - k vyplnění]
+│
+├── 📄 README.md              🔴 ČTI NEJDŘÍV - Kompletní návod
+├── 📄 INSTALL.md             📥 Jak nainstalovat extension
+├── 📄 .gitignore             Git konfigurace
+└── 📄 STRUKTURA.txt          Tenhle soubor
+
+
+VYSVĚTLENÍ KLÍČOVÝCH SOUBORŮ
+=============================
+
+★ manifest.json
+  - Konfigurace extension (název, verze, oprávnění)
+  - Definice content skriptů a service workeru
+  - Host permissions pro webové stránky
+  - Informace o ikonách a popupu
+
+★ background.js
+  - Service Worker - běží na pozadí
+  - Obsluha zpráv z content skriptů (DOWNLOAD_MEDIA, etc.)
+  - Spuštění stahování přes Chrome Downloads API
+  - Správa nastavení a historie
+  - Generování názvů souborů podle pravidel
+
+★ popup.html + popup.css + popup.js
+  - Malé okno, které se otevře po kliknutí na ikonu
+  - 3 taby: Stav (statistiky), Historie (log stahovánî), Nastavení (quick settings)
+  - Umožňuje rychlou konfiguraci bez otevírání options stránky
+
+★ options.html + options.js
+  - Plnofunkční stránka s detailním nastavením
+  - Přístupná přes pravé kliknutí → "Nastavení extension"
+  - Volby pro organizaci souborů, platformy, formáty, atd.
+
+★ platforms/facebook.js
+  - Content script - běží na facebook.com
+  - MutationObserver sleduje nové posty (infinite scroll)
+  - Detekuje obrázky a videa v příspěvcích
+  - Injektuje modrá tlačítka "Stáhnout"
+  - Komunikuje s background.js
+
+★ platforms/instagram.js
+  - Content script - běží na instagram.com
+  - Hledá fotky a videa v feed a profile
+  - Injektuje ikony se šipkou dolů
+  - Badge s počtem medií v příspěvku
+
+★ platforms/twitter.js
+  - Content script - běží na x.com / twitter.com
+  - Najde tweety s mediálním obsahem
+  - Injektuje ikony ke stahování
+  - Notifikace se zobrazují vlevo nahoře
+
+
+KOMUNIKACE MEZI KOMPONENTY
+============================
+
+Web stránka (facebook.com)
+        ↓
+[facebook.js content script]
+        ↓ (chrome.runtime.sendMessage)
+        ↓ DOWNLOAD_MEDIA { url, title, type, platform }
+        ↓
+[background.js service worker]
+        ↓ (handleMediaDownload)
+        ↓ chrome.downloads.download()
+        ↓
+[Chrome Downloads API]
+        ↓
+Soubor se stáhne do ~/Downloads/MediaDownloader/...
+
+
+TOKLY STAHOVÁNÍ S BATCHEM
+==========================
+
+User klikne "Stáhnout vše (3)" v příspěvku
+        ↓
+[facebook.js sendMessage]
+        ↓ DOWNLOAD_BATCH { items: [...], platform: "facebook" }
+        ↓
+[background.js handleBatchDownload]
+        ↓
+Loop přes items s concurrency limitem:
+  - Stáhni item 1
+  - Počkej 100ms
+  - Stáhni item 2
+  - Počkej 100ms
+  - Stáhni item 3
+        ↓
+Notifikace: "Stahování 3/3 souborů zahájeno"
+        ↓
+Soubory se stahují souběžně (max 3 najednou)
+
+
+SKLADOVÁNÍ NASTAVENÍ
+=====================
+
+chrome.storage.sync:
+  - Nastavení se clouduje v Google Account
+  - Synchronizuje se přes Chrome zařízení
+  - Klíč: "settings"
+
+chrome.storage.local:
+  - Lokální história stahování
+  - Klíč: "downloadHistory"
+  - Limit: poslední 500 záznamů
+
+
+KLÍČOVÉ FUNKCE V background.js
+===============================
+
+getSettings()
+  → Vrátí aktuální nastavení z chrome.storage.sync
+
+handleMediaDownload(data)
+  → Zpracuje jedno médium, zavolá generateFileName(), stáhne
+
+handleBatchDownload(data)
+  → Zpracuje více médií s limitem souběžnosti
+
+generateFileName(media, settings)
+  → Vrátí plnou cestu: MediaDownloader/facebook/2024/06-29/foto.jpg
+  → Respektuje všechny volby v nastavení
+
+addToDownloadHistory(item)
+  → Přidá záznam do historie, udržuje limit 500 položek
+
+onMessage handler
+  → Procesuje zprávy z content skriptů:
+    - GET_SETTINGS → vrátí settings
+    - DOWNLOAD_MEDIA → stáhne jeden soubor
+    - DOWNLOAD_BATCH → stáhne více souborů
+    - SAVE_SETTINGS → uloží nové nastavení
+    - GET_DOWNLOAD_HISTORY → vrátí historii
+
+
+ROZŠÍŘENÍ PRO BUDOUCNOST
+=========================
+
+Připraveno k přidání:
+  ✓ YouTube (skript je v manifest, není ještě content.js)
+  ✓ TikTok (skript je v manifest)
+  ✓ Pinterest (skript je v manifest)
+  ✓ XHamster (skript je v manifest)
+
+Postup přidání nové platformy:
+  1. Vytvoř platforms/nova-platforma.js
+  2. Přidej do manifest.json:
+     "content_scripts": [..., { "matches": ["https://nova-platforma.com/*"] }]
+  3. Přidej do background.js enabledPlatforms
+  4. Testuj a debuguj
+
+Možná budoucí vylepšení:
+  - HLS stream extrakce pro videa
+  - Vlastní kódování videa
+  - Cloud backup nastavení
+  - Dávkový download URL seznamů
+  - Automatické přejmenování duplicit
+  - Plugin API pro třetí strany
+
+
+TESTOVÁNÍ
+=========
+
+Jak testovat změny:
+  1. Udělej změnu v souboru
+  2. Jdi na chrome://extensions
+  3. Najdi Media Downloader → klikni ikonu ⟳ (Aktualizovat)
+  4. Otevři web a testuj funkci
+
+Debugování:
+  - Otevři Developer Tools (F12)
+  - Console → zobrazí chyby
+  - Klikni pravé tlačítko → Inspect element na tlačítko
+  - Proveň a zkontroluj network tab
+
+
+PERMISE V manifest.json
+=======================
+
+  "permissions": [
+    "storage",        ← Přístup k uložení nastavení
+    "downloads",      ← Spouštění stahování
+    "tabs"            ← Detekce aktivní karty
+  ]
+
+  "host_permissions": [
+    "https://facebook.com/*",
+    "https://instagram.com/*",
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://youtube.com/*",
+    "https://tiktok.com/*",
+    "https://pinterest.com/*",
+    "https://xhamster.com/*",
+    "https://xhamster2.com/*"
+  ]
+
+
+NEJČASTĚJŠÍ CHYBY V KÓDU
+========================
+
+❌ Zapomenuté "await" u fetch
+  → Stahování se nespustí
+
+❌ Špatný CSS selektor v findMediaInPost()
+  → Obrázky/videa se nedetekují (když web změní DOM)
+
+❌ Zapomenuté "chrome.runtime.sendMessage()"
+  → Komunikace s background workeru selhá
+
+❌ Špatná cesta v manifest.json
+  → "scripts": ["background.js"] místo "scripts": "background.js"
+  → Extension se nenačte
+
+❌ Chybějící komma v JSON
+  → Manifest se nevaliduje
+
+
+BEZPEČNOSTNÍ POZNÁMKY
+=====================
+
+✅ Extension NEPOSÍLÁ data na server
+✅ Nečte hesla nebo cookies
+✅ Nešíří identifikační informace
+✅ Není malware, spyware nebo adware
+✅ Přístup má jen k vybraným webům
+
+⚠️  Uživatel je zodpovědný za obsah, který si stáhne
+⚠️  Respektuj autorská práva obsahu!
+
+
+VERZE A CHANGELOG
+=================
+
+v1.0.0 (2024-06-30)
+  - Počáteční release
+  - Facebook, Instagram, Twitter/X podpora
+  - Základní organizace souborů
+  - Popup s historiíí a nastavením
+  - Detailní options stránka
+
+
+KONTAKT A PODPORA
+=================
+
+Pokud máš otázku:
+  1. Přečti si README.md
+  2. Zkontroluj console (F12)
+  3. Zkus debug tips výše
+  4. Pokud problém trvá, zkus reinstalaci

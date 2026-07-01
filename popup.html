@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Downloader</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 400px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #e0e0e0;
+      background: white;
+    }
+
+    .tab-button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: white;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: #666;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab-button.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+
+    .tab-button:hover {
+      background: #f5f5f5;
+    }
+
+    .tab-content {
+      display: none;
+      background: white;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .content-section {
+      padding: 16px;
+    }
+
+    .status-box {
+      background: #f0f7ff;
+      border-left: 4px solid #667eea;
+      padding: 12px;
+      margin-bottom: 16px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    .status-box.success {
+      background: #f1f8f4;
+      border-left-color: #4caf50;
+      color: #2e7d32;
+    }
+
+    .status-box.error {
+      background: #ffebee;
+      border-left-color: #f44336;
+      color: #c62828;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 13px;
+    }
+
+    .stat-row strong {
+      color: #667eea;
+    }
+
+    .history-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 12px;
+    }
+
+    .history-item:hover {
+      background: #fafafa;
+    }
+
+    .history-icon {
+      font-size: 18px;
+      width: 30px;
+      text-align: center;
+    }
+
+    .history-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-title {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #333;
+    }
+
+    .history-time {
+      color: #999;
+      font-size: 11px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 16px;
+      color: #999;
+      font-size: 13px;
+    }
+
+    .setting-group {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: #f9f9f9;
+      border-radius: 4px;
+    }
+
+    .setting-label {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #333;
+      display: block;
+    }
+
+    .setting-description {
+      font-size: 11px;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .checkbox-item input {
+      cursor: pointer;
+    }
+
+    .checkbox-item label {
+      cursor: pointer;
+      font-size: 13px;
+      flex: 1;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      background: white;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .btn-danger {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .btn-danger:hover {
+      background: #ffcdd2;
+    }
+
+    .divider {
+      height: 1px;
+      background: #e0e0e0;
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>📥 Media Downloader</h1>
+    <p>Stahuj obsah z internetu</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-button active" data-tab="status">Stav</button>
+    <button class="tab-button" data-tab="history">Historie</button>
+    <button class="tab-button" data-tab="settings">Nastavení</button>
+  </div>
+
+  <!-- TAB: Stav -->
+  <div id="status" class="tab-content active">
+    <div class="content-section">
+      <div id="status-message" class="status-box">
+        ⏳ Načítání informací...
+      </div>
+
+      <div style="background: #f9f9f9; border-radius: 4px; padding: 12px;">
+        <div class="stat-row">
+          <span>Aktivních stahů:</span>
+          <strong id="active-downloads">0</strong>
+        </div>
+        <div class="stat-row">
+          <span>Staženo souborů:</span>
+          <strong id="total-downloads">0</strong>
+        </div>
+        <div class="stat-row">
+          <span>Poslední stah:</span>
+          <strong id="last-download">—</strong>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px; padding: 12px; background: #f0f7ff; border-radius: 4px;">
+        <p style="font-size: 12px; color: #1976d2;">
+          <strong>Tip:</strong> Otevři Facebook, Instagram nebo jinou podporovanou stránku. 
+          V příspěvcích se automaticky objeví tlačítka ke stahování.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Historie -->
+  <div id="history" class="tab-content">
+    <div class="content-section">
+      <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+        <strong style="font-size: 13px;">Nedávná stahování</strong>
+        <button id="clear-history-btn" class="btn btn-secondary" style="flex: none; padding: 4px 8px; font-size: 11px;">
+          Vymazat
+        </button>
+      </div>
+
+      <div id="history-list">
+        <div class="empty-state">
+          Zatím nic. Stáhni něco a objeví se zde.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Nastavení -->
+  <div id="settings" class="tab-content">
+    <div class="content-section">
+      <div class="setting-group">
+        <label class="setting-label">
+          <input type="checkbox" id="organize-platform"> 
+          Organizovat podle platformy
+        </label>
+        <div class="setting-description">
+          Každá platforma bude mít vlastní složku
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">
+          <input type="checkbox" id="organize-date"> 
+          Organizovat podle data
+        </label>
+        <div class="setting-description">
+          Vytvoří skladbu: rok/měsíc-den
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">
+          <input type="checkbox" id="rename-files"> 
+          Přejmenovat soubory
+        </label>
+        <div class="setting-description">
+          Používá obsah příspěvku jako název
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">
+          <input type="checkbox" id="prompt-download"> 
+          Ptát se kde uložit
+        </label>
+        <div class="setting-description">
+          Zobrazit dialog při každém stahu
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="setting-group">
+        <label class="setting-label">Povolené platformy</label>
+        <div class="checkbox-group">
+          <div class="checkbox-item">
+            <input type="checkbox" id="platform-facebook" checked>
+            <label for="platform-facebook">Facebook</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="platform-instagram" checked>
+            <label for="platform-instagram">Instagram</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="platform-twitter" checked>
+            <label for="platform-twitter">X/Twitter</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="platform-youtube">
+            <label for="platform-youtube">YouTube</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="platform-tiktok">
+            <label for="platform-tiktok">TikTok</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="platform-pinterest">
+            <label for="platform-pinterest">Pinterest</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="platform-xhamster">
+            <label for="platform-xhamster">XHamster</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="button-group">
+      <button id="save-settings-btn" class="btn btn-primary">Uložit nastavení</button>
+      <button id="reset-settings-btn" class="btn btn-secondary">Výchozí</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

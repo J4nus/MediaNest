@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Downloader - Nastavení</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .header {
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .section {
+      background: white;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-input {
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .setting-input input[type="checkbox"],
+    .setting-input input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .setting-content {
+      flex: 1;
+    }
+
+    .setting-label {
+      font-weight: 500;
+      display: block;
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+
+    .setting-description {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    input[type="text"],
+    select {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: 'Courier New', monospace;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .checkbox-item input {
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    .checkbox-item label {
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      justify-content: flex-end;
+    }
+
+    button {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .btn-danger {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .btn-danger:hover {
+      background: #ffcdd2;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+
+    .alert-success {
+      background: #f1f8f4;
+      color: #2e7d32;
+      border-left: 4px solid #4caf50;
+    }
+
+    .alert-info {
+      background: #f0f7ff;
+      color: #1976d2;
+      border-left: 4px solid #2196f3;
+    }
+
+    .advanced-options {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 2px solid #f0f0f0;
+    }
+
+    .code-example {
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #666;
+      margin-top: 8px;
+      overflow-x: auto;
+    }
+
+    .divider {
+      height: 1px;
+      background: #e0e0e0;
+      margin: 24px 0;
+    }
+
+    .stat-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📥 Media Downloader</h1>
+      <p>Nastavení extension pro stahování mediálního obsahu</p>
+    </div>
+
+    <div id="alert" class="alert alert-info" style="display: none;"></div>
+
+    <!-- Organizace souborů -->
+    <div class="section">
+      <div class="section-title">Organizace souborů</div>
+      
+      <div class="setting-row">
+        <div class="setting-input">
+          <input type="checkbox" id="organize-platform">
+        </div>
+        <div class="setting-content">
+          <label class="setting-label" for="organize-platform">Organizovat podle platformy</label>
+          <div class="setting-description">
+            Vytvoří podsložku pro každou platformu (Facebook, Instagram, atd.)
+          </div>
+          <div class="code-example">MediaDownloader/facebook/... <br>MediaDownloader/instagram/...</div>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-input">
+          <input type="checkbox" id="organize-date">
+        </div>
+        <div class="setting-content">
+          <label class="setting-label" for="organize-date">Organizovat podle data</label>
+          <div class="setting-description">
+            Soubory budou tříděny do složek podle roku a měsíce
+          </div>
+          <div class="code-example">MediaDownloader/facebook/2024/06-29/</div>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-input">
+          <input type="checkbox" id="rename-files">
+        </div>
+        <div class="setting-content">
+          <label class="setting-label" for="rename-files">Přejmenovat soubory</label>
+          <div class="setting-description">
+            Používá text z příspěvku jako název místo kryptických ID
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-input">
+          <input type="text" id="download-path" placeholder="MediaDownloader">
+        </div>
+        <div class="setting-content">
+          <label class="setting-label">Hlavní složka pro stahy</label>
+          <div class="setting-description">
+            Relativní cesta v Downloads. Ponech prázdné pro výchozí.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chování při stahování -->
+    <div class="section">
+      <div class="section-title">Chování při stahování</div>
+      
+      <div class="setting-row">
+        <div class="setting-input">
+          <input type="checkbox" id="prompt-download">
+        </div>
+        <div class="setting-content">
+          <label class="setting-label" for="prompt-download">Zeptat se na umístění</label>
+          <div class="setting-description">
+            Při každém stahu se zobrazí dialog pro výběr složky
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-input">
+          <input type="text" id="max-concurrent" type="number" placeholder="3">
+        </div>
+        <div class="setting-content">
+          <label class="setting-label">Maximální souběžné stahy</label>
+          <div class="setting-description">
+            Kolik souborů se bude stahovat najednou (1-10)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Podporované platformy -->
+    <div class="section">
+      <div class="section-title">Povolené platformy</div>
+      <div class="setting-description" style="margin-bottom: 16px;">
+        Zvolte, na kterých webech mají být aktivní tlačítka ke stahování
+      </div>
+      
+      <div class="checkbox-list">
+        <div class="checkbox-item">
+          <input type="checkbox" id="platform-facebook" checked>
+          <label for="platform-facebook">Facebook</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="platform-instagram" checked>
+          <label for="platform-instagram">Instagram</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="platform-twitter" checked>
+          <label for="platform-twitter">X (Twitter)</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="platform-youtube">
+          <label for="platform-youtube">YouTube</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="platform-tiktok">
+          <label for="platform-tiktok">TikTok</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="platform-pinterest">
+          <label for="platform-pinterest">Pinterest</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="platform-xhamster">
+          <label for="platform-xhamster">XHamster</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formáty -->
+    <div class="section">
+      <div class="section-title">Preferované formáty</div>
+      
+      <div class="grid-2">
+        <div class="setting-row" style="padding: 0;">
+          <div class="setting-content" style="gap: 0;">
+            <label class="setting-label">Obrázky</label>
+            <select id="image-format">
+              <option value="original">Původní kvalita</option>
+              <option value="high">Vysoká kvalita</option>
+              <option value="medium">Střední kvalita</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="setting-row" style="padding: 0;">
+          <div class="setting-content" style="gap: 0;">
+            <label class="setting-label">Videa</label>
+            <select id="video-format">
+              <option value="best">Nejlepší kvalita</option>
+              <option value="mp4">MP4</option>
+              <option value="webm">WebM</option>
+              <option value="medium">Střední kvalita</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pokročilé volby -->
+    <div class="section">
+      <div class="section-title">Pokročilé volby</div>
+      
+      <div class="setting-row">
+        <div class="setting-input">
+          <input type="checkbox" id="auto-open-folder">
+        </div>
+        <div class="setting-content">
+          <label class="setting-label" for="auto-open-folder">Otevřít složku po stahu</label>
+          <div class="setting-description">
+            Automaticky otevři složku s právě staženým souborem
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-input">
+          <input type="checkbox" id="show-notifications">
+        </div>
+        <div class="setting-content">
+          <label class="setting-label" for="show-notifications">Zobrazovat notifikace</label>
+          <div class="setting-description">
+            Upozornění na úspěch nebo chybu při stahování
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="advanced-options">
+        <div class="setting-row" style="border-bottom: none;">
+          <div class="setting-content">
+            <label class="setting-label">Vyčistit historii</label>
+            <div class="setting-description">
+              Smaž všechny záznamy o předchozích staženích
+            </div>
+            <button class="btn btn-danger" id="clear-history-btn" style="margin-top: 8px;">
+              Vyčistit historii
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Akční tlačítka -->
+    <div class="button-group">
+      <button class="btn btn-secondary" id="reset-btn">Obnovit výchozí</button>
+      <button class="btn btn-primary" id="save-btn">Uložit změny</button>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
